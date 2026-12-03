@@ -186,6 +186,24 @@ One GET per area. Each area reports `OK`, `MISSING PRIVILEGE` (with the role tha
 ### 5. Browser pane (watch the agent)
 Say "show me in the browser" to watch a change click by click. Sign in to the pod in the pane once; the pane keeps the session. The agent never types passwords or one-time codes. The pane exists only in the Claude desktop app; in the plain CLI the agent uses channels A, B and C.
 
+### 6. Run it from a browser only — Claude Code on the web (no install)
+Use this on a laptop where you cannot install Claude Code or the desktop app: the agent runs in Anthropic's cloud from this GitHub repo.
+1. Open **claude.ai/code** and connect GitHub. Pick the repo `ytfathy/scm-agent`.
+2. Create a **cloud environment** for it:
+   - **Network access:** *Limited*, keep *Allow package managers* on, and add your pod's domain under **Allowed domains**, e.g. `*.oraclepdemos.com` or `*.oraclecloud.com`. Without it every Oracle call is blocked.
+   - **Environment variables:** `ORACLE_BASE_URL`, `ORACLE_USERNAME`, `ORACLE_PASSWORD`, `ORACLE_ENV_NAME=TEST`, `ORACLE_RELEASE=26D`, `ORACLE_AUTH_MODE=basic`.
+   - **Setup script.** It installs the agent and gives Linux the same server command the desktop uses, so both share one `.mcp.json`:
+     ```bash
+     pip install -e ".[dev]" && ln -sf "$(command -v python3)" '/usr/local/bin/.venv\Scripts\python.exe'
+     ```
+3. Start a session and say: *"Read CLAUDE.md, then /agent on and run the smoke test."*
+
+How it differs from the desktop app:
+- **No browser pane**, so no channel D (UI) and no connection form. Credentials come from the environment variables above, never from chat.
+- **Both setups stay supported with no switching.** The desktop app and claude.ai/code use the same `.mcp.json` (`.venv\Scripts\python.exe -m oracle_fusion_mcp.server`, unchanged for the desktop). In the cloud, the setup-script link makes that command run `python3`. Credentials come from `.env.<profile>` when the file exists (desktop) and from the `ORACLE_*` environment variables otherwise (cloud).
+- **Not yet confirmed:** whether cloud sessions load the MCP server from `.mcp.json`, and whether the setup script may write to `/usr/local/bin`. If the `oracle-fusion` tools don't appear, the agent can still run the same Python functions from the terminal, e.g. `python scripts/smoke_test.py test`.
+- **Security:** the password is stored in the cloud environment's settings. Use a TEST user, not PROD.
+
 ---
 
 ## Safety (summary — full rules in CLAUDE.md)

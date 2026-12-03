@@ -219,3 +219,19 @@ Do not redo finished phases. Never run a write against the real pod without aski
 
 ## 2026-11-25 — README rewritten as techno-functional
 - README.md now presents the agent as functional + technical. Structure: two-sides table; coverage tables (functional areas | technical areas with tools); channels with functional and technical use; examples split functional / technical; commands grouped Session / Functional / Technical; roles split functional / technical; one-time technical setup (SQL runner, FBDI templates); safety incl. self-grant and read-only technical work; updated project layout (bi.py, workflow.py, security.py). Fixed stale "42 tools" → 58.
+
+## 2026-12-03 — Run from a browser only (claude.ai/code cloud sessions)
+- User need: the work laptop cannot install Claude Code / desktop app; only the browser. claude.ai chat cannot run the repo.
+- Answer: use **Claude Code on the web** (claude.ai/code) on the GitHub repo. A remote-MCP custom connector for claude.ai chat is the fallback (needs a public HTTPS server + auth; not built).
+- Code changes:
+  - `client.load_profile` falls back to `ORACLE_*` environment variables when no `.env.<profile>` file exists (cloud environment variables). Test added; suite 67 passed.
+  - New `scripts/run_server.py` launcher: uses `.venv` (Windows or Linux layout) when present, else runs in-process. `.mcp.json` now `python scripts/run_server.py` (was the Windows-only `.venv\Scripts\python.exe`). Verified locally over MCP stdio: 58 tools; in-process path + env vars → `env_info` OK.
+- Docs:
+  - README §6: cloud setup (allowed domains, environment variables, setup script).
+  - CLAUDE.md "No browser pane" session start; `/agent` note.
+- Not verified: a real claude.ai/code session (whether it loads `.mcp.json` MCP servers, and network to the pod). `.claude/launch.json` (connection form) stays Windows-only; it is not needed in the cloud.
+- **Update (same day; user: "keep both working — desktop must not change").**
+  - `.mcp.json` is back to the committed desktop command `.venv\Scripts\python.exe -m oracle_fusion_mcp.server`. Verified over MCP stdio: 58 tools.
+  - `scripts/run_server.py` removed: `python` on PATH is not guaranteed on Windows, and a forward-slash path fails when started through a shell.
+  - Cloud uses the same `.mcp.json`: the setup script runs `pip install -e ".[dev]"` and `ln -sf "$(command -v python3)" '/usr/local/bin/.venv\Scripts\python.exe'`, a Linux file name with literal backslashes that PATH lookup finds. Not testable from Windows.
+  - The env-var credential fallback stays; it is used only when no `.env.<profile>` file exists, so the desktop is unchanged. README §6 updated.

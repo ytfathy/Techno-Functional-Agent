@@ -19,3 +19,5 @@ Argument: $ARGUMENTS
 5. Reply in 1 line: "Agent is OFF — connection closed, browser closed."
 
 **anything else / empty**: call `env_info`; if it errors with "Agent is off", reply "Agent is OFF"; else reply "Agent is ON" + env / user / mode.
+
+**No browser pane (claude.ai/code cloud session or plain CLI):** `/agent on` = `switch_environment("test")` → `env_info` → reply. Credentials come from the cloud environment's `ORACLE_*` variables; there is no form.

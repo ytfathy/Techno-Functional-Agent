@@ -159,3 +159,15 @@ def test_describe_disk_cache_survives_restart(fusion):
     assert route.call_count == 1
     generic.rest_describe("suppliers", refresh=True)
     assert route.call_count == 2
+
+
+def test_profile_falls_back_to_environment_variables(monkeypatch, tmp_path):
+    monkeypatch.setattr(client, "ROOT", tmp_path)  # no .env.test file here
+    monkeypatch.delenv("ORACLE_BASE_URL", raising=False)
+    with pytest.raises(FileNotFoundError):
+        client.load_profile("test")
+    monkeypatch.setenv("ORACLE_BASE_URL", "https://pod.example.com")
+    monkeypatch.setenv("ORACLE_USERNAME", "HCM")
+    cfg = client.load_profile("test")
+    assert cfg["ORACLE_USERNAME"] == "HCM" and cfg["_profile"] == "test"
+    assert client.FusionClient(cfg).base == "https://pod.example.com"

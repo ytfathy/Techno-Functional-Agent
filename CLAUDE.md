@@ -62,6 +62,8 @@ Shortcuts are only shortcuts. For anything else, use the generic tools + `knowle
 2. Ask the user to save (or "Keep current") the instance URL / username / password there. **Never ask for the password in chat; never read `.env*`.**
 3. When the user says done, read the server log (`preview_logs`, look for `SAVED profile=… ok=…` / `KEEP …`), then `switch_environment(<profile>)` and `env_info`. If `ok=False`, show the message from the page and stop before any Fusion call.
 
+**No browser pane** (cloud session at claude.ai/code, or the plain CLI): skip the form. Credentials come from the `ORACLE_*` environment variables of the cloud environment (used when no `.env.<profile>` file exists). Run `switch_environment("test")`, then `env_info`, then `smoke_test`. Channel D is not available there: for UI-only tasks, tell the user the exact screen and values.
+
 ## How you handle ANY request (the loop)
 1. **Understand** — map the request to Fusion objects and FSM task(s) (`knowledge/INDEX.md`). If something mandatory is missing, ask **one short question**, offering the options you found in the system (e.g. list of existing BUs from `find_business_unit`).
 2. **Check prerequisites** — walk `knowledge/dependencies.md`; read the current configuration from Fusion (read before write, look for duplicates).

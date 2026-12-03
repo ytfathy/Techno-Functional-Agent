@@ -108,9 +108,13 @@ def strip_links(obj: Any) -> Any:
 
 def load_profile(name: str) -> dict[str, str]:
     path = ROOT / f".env.{name.lower()}"
-    if not path.exists():
-        raise FileNotFoundError(f"No profile {path.name}. Copy .env.example to {path.name} and fill it in.")
-    cfg = {k: (v or "") for k, v in dotenv_values(path).items()}
+    if path.exists():
+        cfg = {k: (v or "") for k, v in dotenv_values(path).items()}
+    elif os.getenv("ORACLE_BASE_URL"):  # cloud session (claude.ai/code): credentials come as environment variables
+        cfg = {k: v for k, v in os.environ.items() if k.startswith("ORACLE_")}
+    else:
+        raise FileNotFoundError(f"No profile {path.name} and no ORACLE_BASE_URL environment variable. "
+                                f"Copy .env.example to {path.name} (local) or set ORACLE_* variables (cloud).")
     cfg["_profile"] = name.lower()
     return cfg
 
